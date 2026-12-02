@@ -102,4 +102,14 @@ describe('PropertyDynamicSelectionComponent (SD #10548)', () => {
     expect(programa.property.getValues().value).toBe('5001');
     expect(programa.property.getValues().label).toBe('Programa 5001 - A');
   });
+
+  it('SD #10876: valor salvo ganha nova referencia quando as opcoes chegam, sem marcar alteracao', () => {
+    const salvo = ['5002'];
+    const programa = campo({ name: 'programa', providerKey: 'ppa.programa', value: salvo });
+    programa.ngOnInit();
+    expect(programa.property.value).toEqual(['5002']);
+    expect(programa.property.value).not.toBe(salvo);
+    expect(programa.changed.emit).not.toHaveBeenCalled();
+  });
+
 });

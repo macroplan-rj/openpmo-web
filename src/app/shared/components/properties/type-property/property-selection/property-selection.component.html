@@ -2,7 +2,7 @@
   <span class="p-float-label" [class.workpack-selection]="property.fullLine"
     [class.workpack-selection-not-fullLine]="!property.fullLine" [class.workpack-selection-mobile]="responsive">
     <p-multiSelect class="app-multiple-selection" dropdownIcon="fas fa-caret-down" 
-      [options]="hasGroups ? possibleValuesOptions : property.possibleValues"
+      [options]="hasGroups ? possibleValuesOptions : property.possibleValues" [group]="hasGroups"
       [selectedItemsLabel]="language === 'pt-BR' ? '{0} itens selecionados' : '{0} items selected'"
       [(ngModel)]="property.value" [id]="property.name" [required]="property.required" [disabled]="property.disabled"
       display="chip" [maxSelectedLabels]="2" [class.ng-invalid]="property.invalid" (onBlur)="changed.emit($event)"

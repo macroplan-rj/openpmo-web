@@ -84,6 +84,12 @@ export class PropertyDynamicSelectionComponent implements OnInit, OnDestroy {
     const kept = this.selectedCodes().filter(code => !available.some(option => option.value === code));
     this.options = prune ? available :
       [...available, ...kept.map(code => ({ label: this.property.valueLabels[code] || code, value: code }))];
+    if (!prune && this.property.multipleSelection && Array.isArray(this.property.value)) {
+      // SD #10876: o p-multiSelect calcula o texto da caixa fechada quando recebe o valor; se as
+      // opcoes chegam depois, a caixa fica vazia (os itens aparecem marcados so na lista aberta).
+      // Nova referencia do array faz o componente recalcular o rotulo com as opcoes ja carregadas.
+      this.property.value = [...(this.property.value as string[])];
+    }
     if (prune) {
       const allowed = new Set(available.map(option => option.value));
       const before = this.selectedCodes();
