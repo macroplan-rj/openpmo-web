@@ -696,7 +696,9 @@
     "gpl3": "GNU General Public License Version 3",
     "favoriteCantAccess": "Access denied. Remove from favorites?",
     "costAccounts": {
-      "thereAreNotCostAccounts": "There are not cost accounts"
+      "thereAreNotCostAccounts": "There are not cost accounts",
+      "costAccountModelNotConfigured": "This plan's model has no Cost Account Model configured. Ask an administrator to configure it in Plan models > Cost Account Model.",
+      "loadError": "The cost account could not be loaded. Reload the page and contact support if the error persists."
     },
     "error": {
       "painelToken": {

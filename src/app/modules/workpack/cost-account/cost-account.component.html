@@ -12,6 +12,10 @@
   <div class="loading-container" *ngIf="cardCostAccountProperties.isLoading">
     <app-card-loading [isCardLoading]="cardCostAccountProperties.isLoading"></app-card-loading>
   </div>
+  <div class="cost-account-load-error" *ngIf="loadErrorKey">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>{{ loadErrorKey | translate }}</span>
+  </div>
   <div class="card-properties-cost-account" *ngIf="sectionCostAccountProperties">
     <app-cost-account-card [properties]="cardCostAccountProperties" class="mt-0 inputs-float-label">
       <div class="loading-form-container" *ngIf="formIsSaving">

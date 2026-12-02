@@ -62,6 +62,7 @@ export class CostAccountComponent implements OnInit {
   idPlan: number;
 
   costAccountModel: ICostAccountModel;
+  loadErrorKey: string;
 
   workpack: IWorkpack;
 
@@ -215,7 +216,15 @@ export class CostAccountComponent implements OnInit {
       isLoading: true,
     } as ICard;
 
-    await this.loadProperties();
+    try {
+      await this.loadProperties();
+    } catch (error) {
+      // SD #10897: falha no carregamento nao pode deixar a tela em branco
+      console.error(error);
+      this.loadErrorKey = 'messages.costAccounts.loadError';
+      this.cardCostAccountProperties.isLoading = false;
+      this.instrumentProperty.isLoading = false;
+    }
   }
 
   instrumentWithCodigo(codigo: string | null) {
@@ -396,8 +405,15 @@ export class CostAccountComponent implements OnInit {
       this.cardCostAccountProperties.isLoading = false;
       this.instrumentProperty.isLoading = false;
     }
+    if (!this.costAccountModel) {
+      // SD #10897: modelo do plano sem 'Modelo de Centro de Custo' -> API devolve data:null
+      this.loadErrorKey = 'messages.costAccounts.costAccountModelNotConfigured';
+      this.cardCostAccountProperties.isLoading = false;
+      this.instrumentProperty.isLoading = false;
+      return;
+    }
     const costAccountModelActiveProperties =
-      this.costAccountModel.properties.filter((w) => w.active);
+      (this.costAccountModel.properties || []).filter((w) => w.active);
     if (
       costAccountModelActiveProperties &&
       costAccountModelActiveProperties.filter(

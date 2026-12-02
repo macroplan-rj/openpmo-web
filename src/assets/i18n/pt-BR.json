@@ -707,7 +707,9 @@
     "gpl3": "GNU General Public License Versão 3",
     "favoriteCantAccess": "Acesso negado. Remover dos favoritos?",
     "costAccounts": {
-      "thereAreNotCostAccounts": "Não existem centros de custo"
+      "thereAreNotCostAccounts": "Não existem centros de custo",
+      "costAccountModelNotConfigured": "O modelo deste plano não tem o Modelo de Centro de Custo configurado. Peça a um administrador para configurá-lo em Modelos de Plano > Modelo de Centro de Custo.",
+      "loadError": "Não foi possível carregar o centro de custo. Recarregue a página e, se o erro continuar, acione o suporte."
     },
     "error": {
       "painelToken": {
