@@ -342,44 +342,41 @@ export class BreakdownStructureService extends BaseService<IWorkpackBreakdownStr
     data.planed = data?.dashboard?.tripleConstraint?.scopeForeseenValue;
     data.actual = data?.dashboard?.tripleConstraint?.scopeActualValue;
 
-    const startDate = data && new Date(data.start + 'T00:00:00');
-    const endDate = data && new Date(data.end + 'T00:00:00');
-    if (!startDate || !endDate) {
-      return null;
-    }
-    const initialDatePlanned = moment(startDate);
-    const finalDatePlanned = moment(endDate);
-    const daysToPlanned = finalDatePlanned.diff(initialDatePlanned, 'days');
-    const dateActual = moment(new Date());
-    const daysToNow = finalDatePlanned.isSameOrBefore(dateActual) ?
-      finalDatePlanned.diff(initialDatePlanned, 'days') : dateActual.diff(initialDatePlanned, 'days');
-    const baselineStartDate = data && new Date(data?.baselineStart + 'T00:00:00');
-    const baselineEndDate = data && new Date(data?.baselineEnd + 'T00:00:00');
-    const baselineDaysPlanned = moment(baselineEndDate).diff(moment(baselineStartDate), 'days');
-    const progressBarValues = [
-      {
-        total: data?.planedCost,
-        progress: data?.actualCost,
-        labelTotal: 'planned',
-        labelProgress: 'actual',
-        valueUnit: 'currency',
-        color: '#6cd3bd',
-        barHeight: 17,
-        baselinePlanned: Number(data?.baselineCost?.toFixed(data?.unitMeasure?.precision)),
-        type: 'cost'
-      },
-      {
-        total: Number(data?.planed?.toFixed(data?.unitMeasure?.precision)),
-        progress: Number(data?.actual?.toFixed(data?.unitMeasure?.precision)),
-        labelTotal: 'planned',
-        labelProgress: 'actual',
-        valueUnit: data?.unitMeasure && data?.unitMeasure?.name,
-        color: 'rgba(236, 125, 49, 1)',
-        barHeight: 17,
-        baselinePlanned: Number(data?.baselinePlanned?.toFixed(data?.unitMeasure?.precision)),
-        type: 'scope'
-      },
-      {
+    // SD #10876: valores nulos viravam NaN (barra sem pintura), datas ausentes viravam Invalid Date
+    // (trilho vazio) e barra com total 0 sumia mas o tooltip continuava abrindo. Aqui so sai a
+    // barra que tem o que mostrar.
+    const precision = data?.unitMeasure?.precision;
+    const num = (value: any, digits?: number): number | undefined => {
+      if (value === null || value === undefined || value === '') {
+        return undefined;
+      }
+      const n = Number(value);
+      if (!Number.isFinite(n)) {
+        return undefined;
+      }
+      return digits === null ? n : Number(n.toFixed(digits));
+    };
+    const validDate = (value: any): Date | undefined => {
+      if (!value) {
+        return undefined;
+      }
+      const date = new Date(value + 'T00:00:00');
+      return isNaN(date.getTime()) ? undefined : date;
+    };
+    const startDate = validDate(data.start);
+    const endDate = validDate(data.end);
+    const baselineStartDate = validDate(data.baselineStart);
+    const baselineEndDate = validDate(data.baselineEnd);
+    let scheduleBar = null;
+    if (startDate && endDate) {
+      const initialDatePlanned = moment(startDate);
+      const finalDatePlanned = moment(endDate);
+      const daysToPlanned = finalDatePlanned.diff(initialDatePlanned, 'days');
+      const dateActual = moment(new Date());
+      const daysToNow = finalDatePlanned.isSameOrBefore(dateActual) ?
+        finalDatePlanned.diff(initialDatePlanned, 'days') : dateActual.diff(initialDatePlanned, 'days');
+      const hasBaselineDates = !!baselineStartDate && !!baselineEndDate;
+      scheduleBar = {
         total: daysToPlanned,
         progress: daysToNow < 0 ? 0 : daysToNow,
         labelTotal: 'planned',
@@ -387,15 +384,40 @@ export class BreakdownStructureService extends BaseService<IWorkpackBreakdownStr
         valueUnit: 'time',
         color: '#659ee1',
         barHeight: 17,
-        baselinePlanned: baselineDaysPlanned,
-        startDateBaseline: baselineStartDate,
-        endDateBaseline: baselineEndDate,
+        baselinePlanned: hasBaselineDates ? moment(baselineEndDate).diff(moment(baselineStartDate), 'days') : 0,
+        startDateBaseline: hasBaselineDates ? baselineStartDate : undefined,
+        endDateBaseline: hasBaselineDates ? baselineEndDate : undefined,
         startDateTotal: startDate,
         endDateTotal: endDate,
         type: 'schedule'
-      }
-    ];
-    return progressBarValues;
+      };
+    }
+    const progressBarValues = [
+      {
+        total: num(data?.planedCost, null),
+        progress: num(data?.actualCost, null) ?? 0,
+        labelTotal: 'planned',
+        labelProgress: 'actual',
+        valueUnit: 'currency',
+        color: '#6cd3bd',
+        barHeight: 17,
+        baselinePlanned: num(data?.baselineCost, precision) ?? 0,
+        type: 'cost'
+      },
+      {
+        total: num(data?.planed, precision),
+        progress: num(data?.actual, precision) ?? 0,
+        labelTotal: 'planned',
+        labelProgress: 'actual',
+        valueUnit: data?.unitMeasure && data?.unitMeasure?.name,
+        color: 'rgba(236, 125, 49, 1)',
+        barHeight: 17,
+        baselinePlanned: num(data?.baselinePlanned, precision) ?? 0,
+        type: 'scope'
+      },
+      scheduleBar
+    ].filter(bar => !!bar && bar.total !== undefined && bar.total !== 0);
+    return progressBarValues.length ? progressBarValues : null;
   }
 
   loadPerformanceIndexes(properties: IWorkpackBreakdownStructure) {
