@@ -36,6 +36,7 @@ import { InputNumber } from 'primeng/inputnumber';
 import { uoDisplayText } from 'src/app/shared/utils/uo-label.util';
 import { splitSelectionValues } from 'src/app/shared/utils/selection-values';
 import { checkRequiredProperties, checkRequiredProperty, hasInvalidProperty } from 'src/app/shared/utils/required-properties';
+import { organizationInSectors } from '../../../shared/utils/organization-sector';
 
 @Component({
   selector: 'app-cost-account',
@@ -776,11 +777,7 @@ export class CostAccountComponent implements OnInit {
       TypePropertyModelEnum.OrganizationSelectionModel
     ) {
       property.possibleValuesIds = this.organizations
-        .filter(
-          (org) =>
-            propertyModel.sectors &&
-            propertyModel.sectors.includes(org.sector.toLowerCase())
-        )
+        .filter((org) => organizationInSectors(org, propertyModel.sectors))
         .map((d) => ({ label: d.name, value: d.id }));
       if (propertyModel.multipleSelection) {
         property.selectedValues = propertyCostAccount?.selectedValues

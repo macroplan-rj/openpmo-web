@@ -64,7 +64,7 @@ export class OrganizationComponent implements OnInit, OnDestroy {
       address: '',
       contactEmail: ['', Validators.email],
       phoneNumber: '',
-      sector: null,
+      sector: [null, Validators.required],
       website: ''
     });
     this.formOrganization.valueChanges

@@ -17,6 +17,7 @@ import { ILocalityList } from '../interfaces/ILocality';
 import { TranslateService } from '@ngx-translate/core';
 import { TypeWorkpackModelEnum } from '../enums/TypeWorkpackModelEnum';
 import { splitSelectionValues } from '../utils/selection-values';
+import { organizationInSectors } from '../utils/organization-sector';
 
 @Injectable({
   providedIn: 'root'
@@ -297,7 +298,7 @@ export class WorkpackPropertyService {
     }
     if (this.typePropertyModel[propertyModel.type] === TypePropertyModelEnum.OrganizationSelectionModel) {
       property.possibleValuesIds = this.organizations
-        .filter(org => !propertyModel.sectors || (propertyModel.sectors && propertyModel.sectors.includes(org.sector.toLowerCase())))
+        .filter(org => !propertyModel.sectors || organizationInSectors(org, propertyModel.sectors))
         .map(d => ({ label: d.name, value: d.id }));
       if (propertyModel.multipleSelection) {
         property.selectedValues = propertyWorkpack?.selectedValues ? propertyWorkpack?.selectedValues : propertyModel.defaults as number[];

@@ -34,6 +34,7 @@ import { TypePropertyModelEnum } from 'src/app/shared/enums/TypePropertyModelEnu
 import { CostAccountService } from 'src/app/shared/services/cost-account.service';
 import { CancelButtonComponent } from 'src/app/shared/components/cancel-button/cancel-button.component';
 import { joinSelectionValues, splitSelectionValues } from 'src/app/shared/utils/selection-values';
+import { organizationInSectors } from '../../shared/utils/organization-sector';
 
 @Component({
   selector: 'app-filter-dataview',
@@ -619,7 +620,7 @@ export class FilterDataviewComponent implements OnInit, OnDestroy {
     }
 
     if (this.typePropertyModel[propertyModel.type] === TypePropertyModelEnum.OrganizationSelectionModel) {
-      property.possibleValuesIds = this.organizations.filter(org => propertyModel.sectors.includes(org.sector.toLowerCase()))
+      property.possibleValuesIds = this.organizations.filter(org => organizationInSectors(org, propertyModel.sectors))
         .map(d => ({ label: d.name, value: d.id }));
     }
     if (this.typePropertyModel[propertyModel.type] === TypePropertyModelEnum.UnitSelectionModel) {

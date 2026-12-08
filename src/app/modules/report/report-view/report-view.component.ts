@@ -29,6 +29,7 @@ import { MenuService } from 'src/app/shared/services/menu.service';
 import { IMenuWorkpack } from 'src/app/shared/interfaces/IMenu';
 import { splitSelectionValues } from 'src/app/shared/utils/selection-values';
 import { areRequiredPropertiesFilled, checkRequiredProperties, checkRequiredProperty } from 'src/app/shared/utils/required-properties';
+import { organizationInSectors } from '../../../shared/utils/organization-sector';
 
 @Component({
   selector: 'app-report-view',
@@ -299,7 +300,7 @@ export class ReportViewComponent implements OnInit, OnDestroy {
     }
     if (this.typePropertyModel[propertyModel.type] === TypePropertyModelEnum.OrganizationSelectionModel) {
       property.possibleValuesIds = this.organizationsOffice
-        .filter(org => propertyModel.sectors && propertyModel.sectors.includes(org.sector.toLowerCase()))
+        .filter(org => organizationInSectors(org, propertyModel.sectors))
         .map(d => ({ label: d.name, value: d.id }));
       if (propertyModel.multipleSelection) {
         property.selectedValues = propertyModel.defaults as number[];
