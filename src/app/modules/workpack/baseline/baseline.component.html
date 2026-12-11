@@ -166,7 +166,7 @@
 
   <div class="actions-buttons-container" [class.actions-buttons-container-responsive]="responsive"
        *ngIf="!idBaseline || baseline?.status === 'DRAFT'">
-    <p-button class="action-button submit-button" [label]="'submit' | translate" [disabled]="shouldDisableBaselineSubmission" (onClick)="saveDraftAndSubmitBaseline()">
+    <p-button class="action-button submit-button" [label]="'submit' | translate" [disabled]="shouldDisableBaselineSubmission" [icon]="formIsLoading ? 'pi pi-spin pi-spinner' : null" (onClick)="saveDraftAndSubmitBaseline()">
     </p-button>
     <p-button class="action-button draft-button" [label]="'draft' | translate" [disabled]="formIsLoading" (onClick)="handleSaveDraftBaseline()">
     </p-button>

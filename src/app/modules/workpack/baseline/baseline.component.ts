@@ -310,18 +310,18 @@ export class BaselineComponent implements OnInit, OnDestroy {
   }
 
   async loadUpdates() {
-    const updates = await this.baselineSrv.getUpdates({
-      'id-workpack': this.idWorkpack,
-      idPlan: this.idPlan,
-    });
+    // SD #10791: as tres consultas rodam juntas; o Submeter mostra carregamento ate o fim.
+    const [updates, { valid, requiredAmount }, reqPlanWork] = await Promise.all([
+      this.baselineSrv.getUpdates({
+        'id-workpack': this.idWorkpack,
+        idPlan: this.idPlan,
+      }),
+      this.baselineSrv.checkMilestonesRequirement(this.idWorkpack),
+      this.baselineSrv.checkPlannedWorkRequirement(this.idWorkpack),
+    ]);
     this.baseline.updates = [];
     this.cardBaselineUpdates.isLoading = false;
 
-    const { valid, requiredAmount } =
-      await this.baselineSrv.checkMilestonesRequirement(this.idWorkpack);
-    const reqPlanWork = await this.baselineSrv.checkPlannedWorkRequirement(
-      this.idWorkpack
-    );
     this.showFailMinMilestoneRequirement = !valid;
     this.showFailPlannedWorkRequirement = !reqPlanWork.valid;
     this.minMilestoneRequirement = requiredAmount;
